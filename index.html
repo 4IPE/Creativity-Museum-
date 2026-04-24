@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Музей креативности</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  :root{
+    --paper: #efe9de;
+    --paper-2: #e7dfd0;
+    --ink: #1a1713;
+    --ink-soft: #3d362c;
+    --ink-mute: #6a6055;
+    --rule: #b8ae9c;
+    --rule-soft: #d3c9b6;
+    --accent: #b8461a;   /* терракота */
+    --accent-2: #2a4a3a; /* патина */
+    --plaque: #1a1713;
+    --cream: #f7f2e7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased}
+  body{overflow-x:hidden}
+  ::selection{background:var(--accent);color:var(--cream)}
+  .serif{font-family:'Cormorant Garamond',serif;font-weight:500;letter-spacing:-0.01em}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.04em;text-transform:uppercase}
+
+  /* film grain */
+  .grain::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.35;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.06  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+
+  img, svg{max-width:100%;height:auto;display:block}
+  input[type="range"]{width:100%}
+  .wrap-anywhere{overflow-wrap:anywhere;word-break:break-word}
+  .balance{overflow-wrap:anywhere}
+  .hall-header,.entrance-main,.final-grid,.roles-shell,.lab-shell,.venn-shell,.def-shell{display:grid;gap:48px}
+  .hall-header{grid-template-columns:auto 1fr auto;gap:40px;align-items:end}
+  .entrance-main,.final-grid{grid-template-columns:1fr 1fr;gap:60px}
+  .def-shell,.lab-shell,.venn-shell{grid-template-columns:1.1fr 1fr}
+  .roles-shell{grid-template-columns:1fr 1.6fr}
+  .quad-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px}
+  .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+  .cases-row{display:grid;grid-template-columns:60px 1fr auto 1fr;gap:24px;align-items:center}
+  .compare-shell{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}
+  .article-shell{overflow:hidden}
+  @media (max-width: 1180px){
+    .hall-header{grid-template-columns:1fr;gap:24px;align-items:start}
+    .entrance-main,.final-grid,.roles-shell,.def-shell,.lab-shell,.venn-shell{grid-template-columns:1fr;gap:32px}
+    .preview-grid{grid-template-columns:1fr}
+  }
+  @media (max-width: 900px){
+    .quad-grid{grid-template-columns:1fr;grid-template-rows:auto;aspect-ratio:auto !important}
+    .cases-row{grid-template-columns:1fr;gap:12px;align-items:start}
+    .compare-shell{grid-template-columns:1fr;gap:16px}
+    .compare-vs{display:none !important}
+  }
+  @media (max-width: 760px){
+    .hall-section{padding:56px 20px 72px !important}
+    .entrance-section{padding:20px 20px 36px !important;min-height:auto !important}
+    .final-section{padding:64px 20px !important}
+    .topbar{grid-template-columns:1fr;gap:10px;align-items:start !important}
+    .plaque{grid-template-columns:1fr !important;gap:14px !important}
+    .nav-fixed{top:auto !important;right:12px !important;left:12px !important;bottom:12px !important;justify-content:center;flex-wrap:wrap}
+    .intro-card-grid,.roles-cards,.definition-cards,.two-col-grid{grid-template-columns:1fr !important}
+    .archive-summary{padding:24px 20px !important}
+    .title-xl{font-size:clamp(48px, 14vw, 90px) !important}
+    .title-lg{font-size:clamp(36px, 10vw, 54px) !important}
+    .hall-roman{font-size:110px !important}
+    .plaque-title{font-size:22px !important}
+    .lead-text{font-size:24px !important}
+  }
+
+
+  .preview-card{transition:transform .2s ease, box-shadow .2s ease;cursor:pointer}
+  .preview-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(26,23,19,.08)}
+  .truth-card.is-correct{box-shadow:0 0 0 2px var(--accent-2) inset, 6px 6px 0 var(--ink)}
+  .truth-card.is-wrong{box-shadow:0 0 0 2px var(--accent) inset, 6px 6px 0 var(--ink)}
+  .entrance-cta{display:flex;justify-content:flex-end;margin:22px 0 10px}
+  .entrance-copy{max-width:560px}
+  .venn-svg text{pointer-events:none}
+  .plan-hit{cursor:pointer}
+  @media (max-width:1180px){.entrance-cta{justify-content:flex-start}}
+  @media (max-width:760px){.entrance-copy{max-width:none}.venn-svg{min-height:280px}}
+
+</style>
+</head>
+<body class="grain">
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* ============================================================
+   DATA
+============================================================ */
+const MUSEUM = {
+  halls: [
+    {
+      id: "I",
+      roman: "I",
+      code: "HALL.01",
+      title: "Основы креативности",
+      subtitle: "Определения, история, современность",
+      tint: "#b8461a",
+      bg: "#efe9de",
+      rooms: ["A","B","C"],
+      exhibits: [
+        {
+          code: "I.A",
+          nr: "01",
+          title: "Момент, когда идея становится чем-то большим",
+          topic: "Определение",
+          kind: "definition",
+          lead: "Выберите, какие утверждения о креативности являются мифом, а какие ближе к правде.",
+          cards: [
+            { label: "МИФ", text: "Креативность — это просто вдохновение" , truth:false},
+            { label: "МИФ", text: "Креативность — это хаос и странность" , truth:false},
+            { label: "ПРАВДА", text: "Креативность требует осмысленного решения" , truth:true},
+            { label: "ПРАВДА", text: "Креативность можно развивать" , truth:true, accent:true},
+          ],
+          formula: ["КРЕАТИВНОСТЬ", "≠", "СЛУЧАЙНОСТЬ"],
+          footnote: "APA, 2022 · одно из самых устойчивых определений в современной психологии"
+        },
+        {
+          code: "I.B",
+          nr: "02",
+          title: "От дара свыше к предмету исследования",
+          topic: "История развития",
+          kind: "timeline",
+          lead: "История креативности — это путь от мистики и дара к исследованию, развитию и практике.",
+          timeline: [
+            { era:"Древность", note:"Дар богов · удел избранных", icon:"✦" },
+            { era:"XIX век", note:"Гений как исключение", icon:"◈" },
+            { era:"XX век · Гилфорд", note:"Предмет научного изучения", icon:"◉" },
+            { era:"Сегодня", note:"Способность, которую можно развивать", icon:"●" },
+          ],
+          footnote: "Cambridge Handbook of Creativity"
+        },
+        {
+          code: "I.C",
+          nr: "03",
+          title: "Навык будущего в мире, где инструкции заканчиваются",
+          topic: "Роль в современном мире",
+          kind: "roles",
+          lead: "В мире перемен выигрывает не тот, кто повторяет готовое, а тот, кто умеет собирать новое.",
+          pros: [
+            { who:"Педагог", what:"новый способ объяснить сложное" },
+            { who:"Менеджер", what:"решение в неопределённости" },
+            { who:"Разработчик", what:"нестандартный ход" },
+            { who:"Автор медиа", what:"живое и значимое содержание" },
+          ],
+          footnote: "OECD · creative thinking как компетенция будущего"
+        },
+      ]
+    },
+    {
+      id: "II",
+      roman: "II",
+      code: "HALL.02",
+      title: "Диагностика креативности",
+      subtitle: "Как это вообще заметить",
+      tint: "#2a4a3a",
+      bg: "#e8e4d6",
+      rooms: ["A","B"],
+      exhibits: [
+        {
+          code: "II.A",
+          nr: "04",
+          title: "Лаборатория невидимого мышления",
+          topic: "Что это такое",
+          kind: "lab",
+          lead: "Диагностика креативности — это не поиск гениев, а внимательное наблюдение за тем, как рождается идея.",
+          dims: [
+            { k:"Беглость", d:"сколько вариантов видит" },
+            { k:"Гибкость", d:"способен ли сменить угол" },
+            { k:"Оригинальность", d:"насколько уходит от шаблона" },
+            { k:"Разработанность", d:"доводит ли до результата" },
+          ],
+          footnote: "Современные модели оценки · Cambridge Handbook, гл. 3"
+        },
+        {
+          code: "II.B",
+          nr: "05",
+          title: "Четыре способа увидеть новое",
+          topic: "Виды диагностики",
+          kind: "four-ps",
+          lead: "Креативность невозможно увидеть одной линзой: её приходится собирать из процесса, человека, продукта и среды.",
+          quad: [
+            { key:"P1", ru:"Процесс", en:"Process", d:"Как рождаются идеи" },
+            { key:"P2", ru:"Человек", en:"Person", d:"Черты нестандартного мышления" },
+            { key:"P3", ru:"Продукт", en:"Product", d:"Оригинальность и ценность результата" },
+            { key:"P4", ru:"Среда", en:"Press", d:"Условия, в которых рождается новое" },
+          ],
+          footnote: "Классификация 4P · assessment of creativity"
+        },
+      ]
+    },
+    {
+      id: "III",
+      roman: "III",
+      code: "HALL.03",
+      title: "Креатив и творчество",
+      subtitle: "Два слова, которые не совпадают",
+      tint: "#7a4a2a",
+      bg: "#ece5d4",
+      rooms: ["A","B","C"],
+      exhibits: [
+        {
+          code: "III.A",
+          nr: "06",
+          title: "Два близких слова, которые не совпадают",
+          topic: "В чём различия",
+          kind: "compare",
+          lead: "Творчество чаще выражает, а креатив чаще находит работающий ход внутри конкретной задачи.",
+          columns: [
+            { side:"Творчество", q:"как выразить?", tags:["образ","форма","текст","импульс","самовыражение"] },
+            { side:"Креатив", q:"как сделать так, чтобы сработало?", tags:["задача","контекст","точность","решение","эффект"] },
+          ],
+          footnote: "OECD · creative thinking шире искусства"
+        },
+        {
+          code: "III.B",
+          nr: "07",
+          title: "Комната несовпадений",
+          topic: "Почему одно не равно другому",
+          kind: "venn",
+          lead: "Эти понятия могут встречаться, но между ними всегда остаётся важный зазор.",
+          sets: {
+            a: { title:"Только творчество", items:["красивое повторение","знакомая форма","впечатляет, но не меняет"] },
+            ab:{ title:"Оба сразу", items:["художник, изобретающий язык","спектакль-провокация"] },
+            b: { title:"Только креатив", items:["новый формат урока","точный интерфейс","стратегия подачи"] },
+          },
+          footnote: "APA · новизна + ценность"
+        },
+        {
+          code: "III.C",
+          nr: "08",
+          title: "Архив случаев: где проходит граница",
+          topic: "Примеры",
+          kind: "archive",
+          lead: "Когда появляются живые случаи, различие между творчеством и креативом становится почти физически ощутимым.",
+          cases: [
+            { left:"Написать стихотворение",    right:"Придумать формат подачи, при котором школьники понимают тему" },
+            { left:"Сделать красивую презентацию", right:"Выстроить её так, чтобы сложное стало ясным за минуты" },
+            { left:"Снять выразительное видео",  right:"Найти структуру, которая удерживает и даёт усвоить материал" },
+            { left:"Нарисовать иллюстрацию",     right:"Превратить её в инструмент объяснения, меняющий понимание" },
+          ],
+          summary: "Творчество может впечатлить формой. Креатив делает так, чтобы форма начала работать, менять понимание и давать новый эффект.",
+          footnote: "OECD · learning through real contexts"
+        },
+      ]
+    },
+  ],
+  bridges: {
+    1: "Если креативность — это не магия и не случайная вспышка, тогда возникает следующий вопрос: как вообще заметить момент, когда новое мышление начинает проявляться?",
+    2: "Стоит начать внимательно смотреть на креативность — и сразу обнаруживается старая путаница: где заканчивается творчество и начинается креатив?",
+    3: "Иногда одно точное сравнение объясняет больше, чем длинное определение. Поэтому финал маршрута — это не теория, а случаи."
+  }
+};
+
+/* ============================================================
+   SHARED BITS
+============================================================ */
+const Rule = ({style}) => <div style={{height:1, background:'var(--rule)', ...style}}/>;
+const DoubleRule = ({style}) => (
+  <div style={{...style}}>
+    <div style={{height:1,background:'var(--ink)'}}/>
+    <div style={{height:4}}/>
+    <div style={{height:1,background:'var(--ink)'}}/>
+  </div>
+);
+
+const Plaque = ({code, nr, topic, title, right}) => (
+  <div className="plaque" style={{
+    background:'var(--plaque)', color:'var(--cream)', padding:'18px 22px',
+    display:'grid', gridTemplateColumns:'auto 1fr auto', gap:24, alignItems:'center',
+    borderRadius:2
+  }}>
+    <div>
+      <div className="mono" style={{opacity:.6}}>№ {nr}</div>
+      <div className="mono" style={{opacity:.9}}>{code}</div>
+    </div>
+    <div>
+      <div className="mono" style={{opacity:.6, marginBottom:4}}>{topic}</div>
+      <div className="serif plaque-title wrap-anywhere" style={{fontSize:26, lineHeight:1.1, fontStyle:'italic'}}>{title}</div>
+    </div>
+    {right && <div className="mono" style={{opacity:.6}}>{right}</div>}
+  </div>
+);
+
+const Foot = ({children}) => (
+  <div className="mono" style={{color:'var(--ink-mute)', marginTop:18, display:'flex', gap:10, alignItems:'center'}}>
+    <span style={{width:18,height:1,background:'var(--ink-mute)'}}/>
+    {children}
+  </div>
+);
+
+/* ============================================================
+   EXHIBITS — each one is visually distinct
+============================================================ */
+
+/* ── 01 Definition ───────────────────────────────────── */
+function ExDefinition({x}){
+  const [picked, setPicked] = useState({});
+  const [banner, setBanner] = useState('');
+  const total = x.cards.length;
+  const correct = Object.entries(picked).filter(([i,v])=>String(x.cards[i].truth)===String(v)).length;
+
+  const answerCard = (index, value) => {
+    const card = x.cards[index];
+    const ok = card.truth === value;
+    setPicked(p => ({...p, [index]: value}));
+    setBanner(ok ? `Верно: «${card.text}» — это ${card.truth ? 'правда' : 'миф'}.` : `Неверно: «${card.text}» — это ${card.truth ? 'правда' : 'миф'}.`);
+  };
+
+  return (
+    <div className="def-shell">
+      <div>
+        <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ ИНТЕРАКТИВНЫЙ ЭКСПОНАТ · ВЫБЕРИТЕ: МИФ ИЛИ ПРАВДА</div>
+        {banner && (
+          <div className="mono" style={{padding:'10px 12px', border:'1px solid var(--rule)', background:'var(--cream)', marginBottom:16, color:'var(--ink)'}}>{banner}</div>
+        )}
+        <div style={{display:'flex', gap:10, flexWrap:'wrap', marginBottom:16}}>
+          <span className="mono" style={{padding:'8px 10px', border:'1px solid var(--rule)', background:'var(--cream)'}}>Верных ответов: {correct} / {total}</span>
+          <button onClick={()=>{setPicked({});setBanner('')}} className="mono" style={{padding:'8px 10px', border:'1px solid var(--rule)', background:'var(--paper)'}}>Сбросить выбор</button>
+        </div>
+        <div className="definition-cards two-col-grid" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:14}}>
+          {x.cards.map((c,i)=>{
+            const answered = picked[i] !== undefined;
+            const ok = answered && picked[i] === c.truth;
+            const wrong = answered && picked[i] !== c.truth;
+            return (
+            <div key={i} className={`truth-card ${answered ? (ok ? 'is-correct' : 'is-wrong') : ''}`}
+              style={{
+                aspectRatio:'1/1.08', position:'relative', textAlign:'left',
+                background: ok ? '#dfeedd' : (wrong ? '#f4dfd8' : (c.accent ? 'var(--accent)' : 'var(--cream)')),
+                color: answered ? 'var(--ink)' : (c.accent ? 'var(--cream)' : 'var(--ink)'),
+                border:'1px solid var(--rule)',
+                padding:18, display:'flex', flexDirection:'column', justifyContent:'space-between', gap:14, transition:'transform .25s, background .25s, color .25s'
+              }}>
+              <div className="mono" style={{opacity: answered ? .9 : .72}}>{answered ? (ok ? 'ВЕРНО' : 'ОТВЕТ ПРИНЯТ') : `ЭКСП. ${String(i+1).padStart(2,'0')}`}</div>
+              <div className="serif wrap-anywhere" style={{fontSize:20, lineHeight:1.2, fontStyle:'italic', maxWidth:'92%'}}>{c.text}</div>
+              <div style={{display:'flex', gap:8, flexWrap:'wrap'}}>
+                <button onClick={()=>answerCard(i, false)} className="mono" style={{padding:'8px 10px', border:'1px solid currentColor', background:'transparent', opacity: picked[i]===false ? 1 : .72}}>Миф</button>
+                <button onClick={()=>answerCard(i, true)} className="mono" style={{padding:'8px 10px', border:'1px solid currentColor', background:'transparent', opacity: picked[i]===true ? 1 : .72}}>Правда</button>
+              </div>
+              <div className="mono" style={{opacity:.9, fontSize:10}}>
+                {answered ? (ok ? 'Правильный выбор' : 'Можно сравнить ответ сверху') : 'Сделайте выбор'}
+              </div>
+            </div>
+          )})}
+        </div>
+      </div>
+
+      <div>
+        <div className="mono" style={{color:'var(--ink-mute)', marginBottom:14}}>КЛЮЧЕВАЯ МЫСЛЬ ЗАЛА</div>
+        <div style={{
+          background:'var(--cream)', padding:'40px 28px', border:'1px solid var(--rule)',
+          display:'flex', flexWrap:'wrap', gap:16, alignItems:'center', justifyContent:'center',
+          fontFamily:'Cormorant Garamond, serif'
+        }}>
+          {x.formula.map((t,i)=>(
+            <div key={i} style={{
+              fontSize: t==='≠' ? 54 : 34,
+              fontStyle: t==='≠' ? 'normal':'italic',
+              color: t==='≠' ? 'var(--accent)':'var(--ink)',
+              padding: t==='≠' ? '0 6px':'8px 18px',
+              border: t==='≠' ? 'none':'1px solid var(--ink)',
+              background: t==='≠' ? 'transparent':'var(--paper)',
+            }}>{t}</div>
+          ))}
+        </div>
+
+        <div style={{marginTop:28, display:'grid', gridTemplateColumns:'auto 1fr', gap:16, alignItems:'start'}}>
+          <div className="serif" style={{fontSize:72, lineHeight:.8, color:'var(--accent)'}}>”</div>
+          <div className="serif" style={{fontSize:22, lineHeight:1.3, fontStyle:'italic', color:'var(--ink-soft)'}}>
+            Креативность появляется не случайно: за ней стоит выбор, точность и работа с идеей.
+          </div>
+        </div>
+
+        <Foot>{x.footnote}</Foot>
+      </div>
+    </div>
+  );
+}
+
+/* ── 02 Timeline ───────────────────────────────────── */
+function ExTimeline({x}){
+  const [active, setActive] = useState(2);
+  return (
+    <div>
+      <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ ХРОНОЛОГИЯ · НАВЕДИТЕ ИЛИ КОСНИТЕСЬ</div>
+      <div style={{position:'relative', padding:'40px 0 30px'}}>
+        <div style={{position:'absolute', left:20, right:20, top:'50%', height:1, background:'var(--ink)'}}/>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:18, position:'relative'}}>
+          {x.timeline.map((t,i)=>(
+            <button key={i} onMouseEnter={()=>setActive(i)} onClick={()=>setActive(i)}
+              style={{display:'flex', flexDirection:'column', alignItems:'center', gap:16}}>
+              <div className="mono" style={{fontSize:10, color:'var(--ink-mute)'}}>{t.era.toUpperCase()}</div>
+              <div style={{
+                width: active===i? 56:28, height: active===i? 56:28,
+                borderRadius:'50%',
+                background: active===i? 'var(--accent)':'var(--paper)',
+                border:'2px solid var(--ink)',
+                display:'flex', alignItems:'center', justifyContent:'center',
+                color: active===i? 'var(--cream)':'var(--ink)',
+                fontSize: active===i? 22:12,
+                transition:'all .3s'
+              }}>{t.icon}</div>
+              <div className="serif" style={{
+                fontSize:16, fontStyle:'italic', textAlign:'center', maxWidth:180,
+                opacity: active===i? 1:.5, transition:'opacity .3s'
+              }}>{t.note}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{marginTop:30, display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:24, borderTop:'1px solid var(--rule)', paddingTop:24}}>
+        <div>
+          <div className="mono" style={{color:'var(--ink-mute)'}}>БЫЛО</div>
+          <div className="serif" style={{fontSize:24, fontStyle:'italic', marginTop:8}}>Мистика, озарение, избранность</div>
+        </div>
+        <div style={{textAlign:'center', alignSelf:'center'}}>
+          <div className="serif" style={{fontSize:46, color:'var(--accent)'}}>→</div>
+        </div>
+        <div>
+          <div className="mono" style={{color:'var(--ink-mute)'}}>СТАЛО</div>
+          <div className="serif" style={{fontSize:24, fontStyle:'italic', marginTop:8}}>Предмет исследования и практики</div>
+        </div>
+      </div>
+
+      <Foot>{x.footnote}</Foot>
+    </div>
+  );
+}
+
+/* ── 03 Roles ───────────────────────────────────── */
+function ExRoles({x}){
+  return (
+    <div>
+      <div className="roles-shell" style={{alignItems:'start'}}>
+        <div>
+          <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ КАРТА ПРИМЕНЕНИЙ</div>
+          <div style={{
+            background:'var(--cream)', padding:28, border:'1px solid var(--rule)',
+            display:'flex', flexDirection:'column', gap:18
+          }}>
+            {[
+              {title:"избыток информации", desc:"Слишком много сигналов. Нужно отличать важное от шума."},
+              {title:"новые технологии", desc:"Инструменты меняются быстро. Человеку приходится мыслить заново и по-новому."},
+              {title:"нестабильность", desc:"Мир меняется внезапно. Привычные опоры больше не гарантируют ответ."},
+              {title:"задачи без готового ответа", desc:"Шаблонов недостаточно. Всё чаще решение нужно изобретать самому."}
+            ].map((item,i)=>(
+              <div key={i} style={{display:'grid', gridTemplateColumns:'30px 1fr', gap:12, alignItems:'start'}}>
+                <div className="mono" style={{color:'var(--accent)', width:30, paddingTop:4}}>0{i+1}</div>
+                <div>
+                  <div className="serif" style={{fontSize:19, fontStyle:'italic', marginBottom:6, lineHeight:1.15}}>{item.title}</div>
+                  <div style={{fontSize:13, lineHeight:1.45, color:'var(--ink-soft)', maxWidth:560}}>{item.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mono" style={{marginTop:14, color:'var(--ink-mute)', lineHeight:1.5}}>СРЕДА МЕНЯЕТСЯ — ПОЭТОМУ ВАЖНО<br/>НЕ ПОВТОРЯТЬ, А ПЕРЕОСМЫСЛЯТЬ</div>
+        </div>
+
+        <div className="roles-cards two-col-grid" style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:14}}>
+          {x.pros.map((p,i)=>(
+            <div key={i} style={{
+              background:'var(--paper-2)', padding:24, border:'1px solid var(--rule)',
+              position:'relative', minHeight:170, display:'flex', flexDirection:'column', justifyContent:'space-between'
+            }}>
+              <div className="mono" style={{color:'var(--ink-mute)'}}>КТО · {String(i+1).padStart(2,'0')}</div>
+              <div>
+                <div className="serif" style={{fontSize:30, fontStyle:'italic', marginBottom:8}}>{p.who}</div>
+                <div style={{fontSize:14, lineHeight:1.4, color:'var(--ink-soft)'}}>{p.what}</div>
+              </div>
+              <div style={{position:'absolute', bottom:10, right:14, fontSize:38, color:'var(--accent)', opacity:.3, fontFamily:'Cormorant Garamond,serif'}}>§</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Foot>{x.footnote}</Foot>
+    </div>
+  );
+}
+
+/* ── 04 Lab ───────────────────────────────────── */
+function ExLab({x}){
+  const [vals, setVals] = useState([60, 45, 75, 35]);
+  const total = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
+  return (
+    <div className="lab-shell">
+      <div>
+        <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ ОЦЕНИТЕ СЕБЯ · ПОДВИГАЙТЕ ПОЛЗУНКИ</div>
+        <div style={{background:'var(--cream)', padding:'30px 28px', border:'1px solid var(--rule)'}}>
+          <div className="serif" style={{fontSize:26, fontStyle:'italic', marginBottom:10}}>Насколько вы креативны?</div>
+          <div className="mono" style={{color:'var(--ink-mute)', marginBottom:20}}>Отметьте, как вы сами ощущаете свои сильные стороны.</div>
+          {x.dims.map((d,i)=>(
+            <div key={i} style={{marginBottom:22}}>
+              <div style={{display:'flex', justifyContent:'space-between', marginBottom:8, gap:12}}>
+                <span className="serif wrap-anywhere" style={{fontSize:22, fontStyle:'italic'}}>{d.k}</span>
+                <span className="mono" style={{color:'var(--accent)', flexShrink:0}}>{vals[i]}%</span>
+              </div>
+              <input type="range" min="0" max="100" value={vals[i]}
+                onChange={e=>{const v=[...vals];v[i]=+e.target.value;setVals(v)}}
+                style={{width:'100%', accentColor:'var(--accent)'}}/>
+              <div className="mono wrap-anywhere" style={{fontSize:10, color:'var(--ink-mute)', marginTop:4}}>{d.d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mono" style={{color:'var(--ink-mute)', marginBottom:14}}>ИТОГОВАЯ ОЦЕНКА</div>
+        <div style={{background:'var(--paper-2)', border:'1px solid var(--rule)', padding:'26px 22px'}}>
+          <div className="serif" style={{fontSize:80, lineHeight:.9, color:'var(--accent)', fontStyle:'italic'}}>{total}%</div>
+          <div className="serif" style={{fontSize:24, fontStyle:'italic', marginTop:8}}>ваша текущая самооценка креативности</div>
+          <div className="mono wrap-anywhere" style={{marginTop:18, color:'var(--ink-mute)', lineHeight:1.6}}>
+            Это не научный диагноз, а интерактивный способ почувствовать,
+            из каких качеств складывается креативный профиль.
+          </div>
+        </div>
+        <div style={{marginTop:18, display:'grid', gridTemplateColumns:'1fr 1fr', gap:12}}>
+          {x.dims.map((d,i)=>(
+            <div key={i} style={{background:'var(--cream)', border:'1px solid var(--rule)', padding:'14px 16px'}}>
+              <div className="mono" style={{color:'var(--ink-mute)', marginBottom:6}}>{String(i+1).padStart(2,'0')}</div>
+              <div className="serif wrap-anywhere" style={{fontSize:19, fontStyle:'italic'}}>{d.k}</div>
+              <div className="mono" style={{marginTop:6, color:'var(--accent)'}}>{vals[i]}%</div>
+            </div>
+          ))}
+        </div>
+        <Foot>{x.footnote}</Foot>
+      </div>
+    </div>
+  );
+}
+
+/* ── 05 Four Ps ───────────────────────────────────── */
+function ExFourPs({x}){
+  const [sel, setSel] = useState(0);
+  return (
+    <div>
+      <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ ЧЕТЫРЕ P · ВЫБЕРИТЕ СТОРОНУ</div>
+      <div className="quad-grid" style={{background:'var(--ink)', border:'1px solid var(--ink)', aspectRatio:'2/1'}}>
+        {x.quad.map((q,i)=>(
+          <button key={i} onClick={()=>setSel(i)}
+            style={{
+              background: sel===i? 'var(--accent-2)':'var(--cream)',
+              color: sel===i? 'var(--cream)':'var(--ink)',
+              padding:28, textAlign:'left', position:'relative', overflow:'hidden',
+              transition:'all .3s'
+            }}>
+            <div className="mono" style={{opacity:.6}}>{q.key} · {q.en.toUpperCase()}</div>
+            <div className="serif" style={{fontSize:44, fontStyle:'italic', marginTop:10, lineHeight:1}}>{q.ru}</div>
+            <div style={{fontSize:14, marginTop:14, maxWidth:260, lineHeight:1.4, opacity: sel===i ? .9 : .7}}>{q.d}</div>
+            <div style={{
+              position:'absolute', bottom:-30, right:-20,
+              fontFamily:'Cormorant Garamond,serif', fontSize:180, lineHeight:1,
+              opacity: sel===i? .15:.06
+            }}>{i+1}</div>
+          </button>
+        ))}
+      </div>
+      <div className="mono" style={{marginTop:14, color:'var(--ink-mute)', textAlign:'center'}}>
+        СИСТЕМА НАБЛЮДЕНИЯ ЗА ТЕМ, КАК РОЖДАЕТСЯ НОВОЕ
+      </div>
+      <Foot>{x.footnote}</Foot>
+    </div>
+  );
+}
+
+/* ── 06 Compare ───────────────────────────────────── */
+function ExCompare({x}){
+  return (
+    <div>
+      <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ СРАВНИТЕЛЬНАЯ ВИТРИНА</div>
+      <div className="compare-shell" style={{gap:0}}>
+        {[0,1].map(i=>{
+          const c = x.columns[i];
+          const isArt = i===0;
+          return (
+            <React.Fragment key={i}>
+              {i===1 && (
+                <div className="compare-vs" style={{width:60, display:'flex', alignItems:'center', justifyContent:'center', position:'relative'}}>
+                  <div style={{width:1, background:'var(--ink)', position:'absolute', top:0, bottom:0}}/>
+                  <div style={{background:'var(--paper)', padding:'10px 0', zIndex:1}}>
+                    <div className="serif" style={{fontSize:24, fontStyle:'italic', color:'var(--accent)', transform:'rotate(-90deg)'}}>vs</div>
+                  </div>
+                </div>
+              )}
+              <div style={{
+                background: isArt? 'var(--cream)':'var(--ink)',
+                color: isArt? 'var(--ink)':'var(--cream)',
+                padding:'36px 30px',
+                border:'1px solid var(--ink)'
+              }}>
+                <div className="mono" style={{opacity:.6}}>{isArt?'ЛЕВОЕ КРЫЛО':'ПРАВОЕ КРЫЛО'}</div>
+                <div className="serif" style={{fontSize:44, fontStyle:'italic', marginTop:8, marginBottom:22, lineHeight:1}}>{c.side}</div>
+                <div className="serif" style={{fontSize:19, marginBottom:24, opacity:.85}}>«{c.q}»</div>
+                <div style={{display:'flex', flexWrap:'wrap', gap:8}}>
+                  {c.tags.map(t=>(
+                    <span key={t} className="mono" style={{
+                      padding:'6px 10px',
+                      border: `1px solid ${isArt?'var(--ink)':'var(--cream)'}`,
+                      borderRadius:2
+                    }}>{t}</span>
+                  ))}
+                </div>
+              </div>
+            </React.Fragment>
+          );
+        })}
+      </div>
+      <Foot>{x.footnote}</Foot>
+    </div>
+  );
+}
+
+/* ── 07 Venn ───────────────────────────────────── */
+function ExVenn({x}){
+  const [zone, setZone] = useState('ab');
+  const active = x.sets[zone];
+  return (
+    <div className="venn-shell" style={{alignItems:'center'}}>
+      <div>
+        <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ ДИАГРАММА ПЕРЕСЕЧЕНИЙ · КЛИКНИТЕ ПО ЗОНЕ</div>
+        <svg className="venn-svg" viewBox="0 0 500 340" style={{width:'100%', height:'auto', overflow:'visible', maxWidth:'100%'}}>
+          <circle cx="180" cy="170" r="130" fill="var(--accent)" fillOpacity={zone==='a' ? .85 : .5} stroke="var(--ink)" strokeWidth="1.5" style={{cursor:'pointer'}} onClick={()=>setZone('a')}/>
+          <circle cx="320" cy="170" r="130" fill="var(--accent-2)" fillOpacity={zone==='b' ? .85 : .5} stroke="var(--ink)" strokeWidth="1.5" style={{cursor:'pointer'}} onClick={()=>setZone('b')}/>
+          <ellipse cx="250" cy="170" rx="40" ry="100" fill="var(--ink)" fillOpacity={zone==='ab' ? .4 : 0.12} style={{cursor:'pointer'}} onClick={()=>setZone('ab')}/>
+          <text x="122" y="132" fontFamily="Cormorant Garamond" fontStyle="italic" fontSize="20" textAnchor="middle" dominantBaseline="middle" fill="var(--cream)">Творчество</text>
+          <text x="378" y="132" fontFamily="Cormorant Garamond" fontStyle="italic" fontSize="20" textAnchor="middle" dominantBaseline="middle" fill="var(--cream)">Креатив</text>
+          <text x="250" y="320" fontFamily="JetBrains Mono" fontSize="9" textAnchor="middle" fill="var(--ink)">ПЕРЕСЕЧЕНИЕ · ОБА СРАЗУ</text>
+        </svg>
+      </div>
+      <div>
+        <div className="mono" style={{color:'var(--ink-mute)', marginBottom:6}}>ЗОНА</div>
+        <div className="serif" style={{fontSize:34, fontStyle:'italic', marginBottom:20, color:'var(--accent)'}}>{active.title}</div>
+        <div style={{display:'flex', flexDirection:'column', gap:10}}>
+          {active.items.map((t,i)=>(
+            <div key={i} style={{
+              background:'var(--cream)', padding:'14px 18px', border:'1px solid var(--rule)',
+              display:'flex', gap:14, alignItems:'center'
+            }}>
+              <span className="mono" style={{color:'var(--accent)'}}>—</span>
+              <span className="serif wrap-anywhere" style={{fontSize:18, lineHeight:1.25, fontStyle:'italic'}}>{t}</span>
+            </div>
+          ))}
+        </div>
+        <Foot>{x.footnote}</Foot>
+      </div>
+    </div>
+  );
+}
+
+/* ── 08 Archive ───────────────────────────────────── */
+function ExArchive({x}){
+  return (
+    <div>
+      <div className="mono" style={{color:'var(--accent)', marginBottom:14}}>◆ АРХИВ СЛУЧАЕВ</div>
+      <div style={{display:'flex', flexDirection:'column'}}>
+        {x.cases.map((c,i)=>(
+          <div key={i} style={{
+            display:'grid', gridTemplateColumns:'60px 1fr auto 1fr',
+            gap:24, alignItems:'center',
+            padding:'22px 0',
+            borderTop:'1px solid var(--rule)',
+            borderBottom: i===x.cases.length-1? '1px solid var(--rule)':'none'
+          }}>
+            <div className="mono" style={{color:'var(--ink-mute)'}}>CASE.{String(i+1).padStart(2,'0')}</div>
+            <div>
+              <div className="mono" style={{color:'var(--ink-mute)', marginBottom:6}}>ТВОРЧЕСТВО</div>
+              <div className="serif wrap-anywhere" style={{fontSize:22, fontStyle:'italic'}}>{c.left}</div>
+            </div>
+            <div className="serif" style={{fontSize:34, color:'var(--accent)'}}>→</div>
+            <div>
+              <div className="mono" style={{color:'var(--accent)', marginBottom:6}}>КРЕАТИВ</div>
+              <div className="serif wrap-anywhere" style={{fontSize:22, fontStyle:'italic'}}>{c.right}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="archive-summary" style={{marginTop:32, background:'var(--ink)', color:'var(--cream)', padding:'32px 36px'}}>
+        <div className="mono" style={{opacity:.6, marginBottom:10}}>ИТОГ ЭКСПОЗИЦИИ</div>
+        <div className="serif" style={{fontSize:30, fontStyle:'italic', lineHeight:1.2, overflowWrap:'anywhere'}}>
+          {x.summary}
+        </div>
+      </div>
+      <Foot>{x.footnote}</Foot>
+    </div>
+  );
+}
+
+const EXHIBIT_KINDS = {
+  definition: ExDefinition,
+  timeline: ExTimeline,
+  roles: ExRoles,
+  lab: ExLab,
+  'four-ps': ExFourPs,
+  compare: ExCompare,
+  venn: ExVenn,
+  archive: ExArchive,
+};
+
+/* ============================================================
+   HALL VIEW
+============================================================ */
+function HallView({hall, hallIdx}){
+  return (
+    <section data-screen-label={`0${hallIdx+2} Hall ${hall.id}`} className="hall-section" style={{padding:'80px 80px 100px', background:hall.bg, position:'relative'}}>
+      {/* Hall header */}
+      <div className="hall-header" style={{marginBottom:60}}>
+        <div>
+          <div className="mono" style={{color:'var(--ink-mute)'}}>{hall.code}</div>
+          <div className="serif hall-roman" style={{fontSize:180, lineHeight:.8, color:hall.tint, fontStyle:'italic', marginTop:10}}>{hall.roman}</div>
+        </div>
+        <div>
+          <DoubleRule style={{marginBottom:20}}/>
+          <div className="serif" style={{fontSize:54, lineHeight:1, fontStyle:'italic'}}>{hall.title}</div>
+          <div className="mono" style={{marginTop:14, color:'var(--ink-mute)'}}>{hall.subtitle}</div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div className="mono" style={{color:'var(--ink-mute)'}}>ЭКСПОЗИЦИЙ</div>
+          <div className="serif" style={{fontSize:72, lineHeight:1, color:hall.tint}}>0{hall.exhibits.length}</div>
+          <div className="mono" style={{color:'var(--ink-mute)'}}>ЗАЛЫ {hall.rooms.join(' · ')}</div>
+        </div>
+      </div>
+
+      {/* Exhibits */}
+      <div style={{display:'flex', flexDirection:'column', gap:80}}>
+        {hall.exhibits.map((x,i)=>{
+          const Comp = EXHIBIT_KINDS[x.kind];
+          return (
+            <article key={x.code} className="article-shell" style={{background:'var(--paper)', padding:40, border:'1px solid var(--rule)', position:'relative'}}>
+              {/* corner marks */}
+              {['tl','tr','bl','br'].map(c=>(
+                <span key={c} style={{
+                  position:'absolute',
+                  [c.includes('t')?'top':'bottom']:-6,
+                  [c.includes('l')?'left':'right']:-6,
+                  width:12, height:12, border:'1px solid var(--ink)', background:'var(--paper)'
+                }}/>
+              ))}
+              <Plaque code={x.code} nr={x.nr} topic={x.topic} title={x.title} right={`ЗАЛ ${hall.id}`}/>
+              <div style={{marginTop:28, marginBottom:28, display:'flex', gap:18, alignItems:'center'}}>
+                <div className="serif lead-text wrap-anywhere" style={{fontSize:30, fontStyle:'italic', color:'var(--ink-soft)', flex:1}}>{x.lead}</div>
+              </div>
+              <Comp x={x}/>
+            </article>
+          );
+        })}
+      </div>
+
+      {/* bridge */}
+      {MUSEUM.bridges[hallIdx+1] && (
+        <div style={{marginTop:80, textAlign:'center', maxWidth:720, marginLeft:'auto', marginRight:'auto'}}>
+          <div className="mono" style={{color:'var(--ink-mute)', marginBottom:14}}>ПЕРЕХОД К СЛЕДУЮЩЕМУ ЗАЛУ</div>
+          <div className="serif wrap-anywhere" style={{fontSize:28, fontStyle:'italic', lineHeight:1.3}}>
+            {MUSEUM.bridges[hallIdx+1]}
+          </div>
+          <div style={{marginTop:24, fontSize:30, color:hall.tint}}>↓</div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ============================================================
+   ENTRANCE HALL
+============================================================ */
+function Entrance({onEnter}){
+  return (
+    <section data-screen-label="01 Entrance" className="entrance-section" style={{
+      minHeight:'100vh', padding:'40px 80px 60px', position:'relative',
+      display:'grid', gridTemplateRows:'auto 1fr auto'
+    }}>
+      {/* Top bar */}
+      <div className="topbar" style={{display:'grid', gridTemplateColumns:'1fr auto 1fr', gap:40, alignItems:'center', paddingBottom:18, borderBottom:'1px solid var(--ink)'}}>
+        <div className="mono">МК · EST. 2026 · ОБРАЗОВАТЕЛЬНЫЙ МЕДИАПРОЕКТ</div>
+        <div className="mono" style={{fontSize:10, letterSpacing:'0.3em'}}>МУЗЕЙ · MUSEUM · 博物館</div>
+        <div className="mono" style={{textAlign:'right'}}>ВХОД СВОБОДНЫЙ · ПН–ВС · 24/7</div>
+      </div>
+
+      {/* CTA */}
+      <div className="entrance-cta">
+        <button onClick={onEnter} style={{background:'var(--ink)', color:'var(--cream)', padding:'18px 28px', display:'inline-flex', gap:18, alignItems:'center'}}>
+          <span className="mono">ВОЙТИ В МУЗЕЙ</span>
+          <span style={{fontSize:20}}>→</span>
+        </button>
+      </div>
+
+      {/* Title */}
+      <div className="entrance-main" style={{alignItems:'center', paddingTop:10}}>
+        <div className="entrance-copy">
+          <div className="mono" style={{color:'var(--accent)', marginBottom:30}}>БИЛЕТ №2026/04/23 · ЗАЛЫ I–III</div>
+          <h1 className="serif title-xl balance" style={{fontSize:'clamp(70px, 9vw, 140px)', lineHeight:.88, fontStyle:'italic'}}>
+            Музей<br/>
+            <span style={{color:'var(--accent)'}}>креативности</span>
+          </h1>
+        </div>
+
+        {/* Map */}
+        <div>
+          <div className="mono" style={{color:'var(--ink-mute)', marginBottom:14}}>ПЛАН ЭКСПОЗИЦИИ · SCALE 1 : 1</div>
+          <div style={{
+            background:'var(--cream)', border:'1px solid var(--ink)', padding:28,
+            position:'relative', aspectRatio:'1/1'
+          }}>
+            <svg viewBox="0 0 400 400" style={{width:'100%', height:'100%'}}>
+              {/* rooms */}
+              <g>
+                {/* Hall I */}
+                <g className="plan-hit" onClick={()=>document.getElementById('hall-I')?.scrollIntoView({behavior:'smooth', block:'start'})}>
+                  <rect x="30" y="30" width="160" height="160" fill="none" stroke="var(--ink)" strokeWidth="1.5"/>
+                  <text x="40" y="50" fontFamily="JetBrains Mono" fontSize="9" fill="var(--ink-mute)">HALL.I</text>
+                  <text x="110" y="120" fontFamily="Cormorant Garamond" fontStyle="italic" fontSize="70" textAnchor="middle" fill="var(--accent)">I</text>
+                  <text x="110" y="148" fontFamily="JetBrains Mono" fontSize="8" textAnchor="middle" fill="var(--ink-mute)">ОСНОВЫ КРЕАТИВНОСТИ</text>
+                  <line x1="90" y1="30" x2="90" y2="190" stroke="var(--rule)" strokeDasharray="2 3"/>
+                  <line x1="150" y1="30" x2="150" y2="190" stroke="var(--rule)" strokeDasharray="2 3"/>
+                  <text x="60" y="180" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">A</text>
+                  <text x="120" y="180" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">B</text>
+                  <text x="170" y="180" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">C</text>
+                </g>
+
+                {/* Hall II */}
+                <g className="plan-hit" onClick={()=>document.getElementById('hall-II')?.scrollIntoView({behavior:'smooth', block:'start'})}>
+                  <rect x="210" y="30" width="160" height="160" fill="none" stroke="var(--ink)" strokeWidth="1.5"/>
+                  <text x="220" y="50" fontFamily="JetBrains Mono" fontSize="9" fill="var(--ink-mute)">HALL.II</text>
+                  <text x="290" y="120" fontFamily="Cormorant Garamond" fontStyle="italic" fontSize="70" textAnchor="middle" fill="var(--accent-2)">II</text>
+                  <text x="290" y="148" fontFamily="JetBrains Mono" fontSize="8" textAnchor="middle" fill="var(--ink-mute)">ДИАГНОСТИКА</text>
+                  <line x1="290" y1="30" x2="290" y2="190" stroke="var(--rule)" strokeDasharray="2 3"/>
+                  <text x="250" y="180" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">A</text>
+                  <text x="330" y="180" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">B</text>
+                </g>
+
+                {/* corridor */}
+                <line x1="30" y1="210" x2="370" y2="210" stroke="var(--ink)" strokeWidth="1" strokeDasharray="3 3"/>
+                <text x="200" y="225" fontFamily="JetBrains Mono" fontSize="8" textAnchor="middle" fill="var(--ink-mute)">— ГАЛЕРЕЯ —</text>
+
+                {/* Hall III */}
+                <g className="plan-hit" onClick={()=>document.getElementById('hall-III')?.scrollIntoView({behavior:'smooth', block:'start'})}>
+                  <rect x="30" y="240" width="340" height="130" fill="none" stroke="var(--ink)" strokeWidth="1.5"/>
+                  <text x="40" y="260" fontFamily="JetBrains Mono" fontSize="9" fill="var(--ink-mute)">HALL.III</text>
+                  <text x="200" y="320" fontFamily="Cormorant Garamond" fontStyle="italic" fontSize="70" textAnchor="middle" fill="#7a4a2a">III</text>
+                  <text x="200" y="346" fontFamily="JetBrains Mono" fontSize="8" textAnchor="middle" fill="var(--ink-mute)">КРЕАТИВ И ТВОРЧЕСТВО</text>
+                  <line x1="150" y1="240" x2="150" y2="370" stroke="var(--rule)" strokeDasharray="2 3"/>
+                  <line x1="260" y1="240" x2="260" y2="370" stroke="var(--rule)" strokeDasharray="2 3"/>
+                  <text x="90" y="360" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">A</text>
+                  <text x="200" y="360" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">B</text>
+                  <text x="315" y="360" fontFamily="JetBrains Mono" fontSize="7" textAnchor="middle" fill="var(--ink-mute)">C</text>
+                </g>
+
+                {/* you are here */}
+                <circle cx="200" cy="390" r="5" fill="var(--accent)"/>
+                <text x="215" y="394" fontFamily="JetBrains Mono" fontSize="8" fill="var(--accent)">ВЫ ЗДЕСЬ · ВХОД</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      {/* Halls preview */}
+      <div className="preview-grid" style={{marginTop:60, background:'var(--ink)', border:'1px solid var(--ink)'}}>
+        {MUSEUM.halls.map((h,i)=>(
+          <button key={h.id} onClick={()=>document.getElementById(`hall-${h.id}`)?.scrollIntoView({behavior:'smooth', block:'start'})}
+            className="preview-card" style={{background:h.bg, padding:'28px 26px', textAlign:'left', display:'flex', flexDirection:'column', gap:10, minHeight:200, position:'relative'}}>
+            <div style={{display:'flex', justifyContent:'space-between', alignItems:'baseline'}}>
+              <span className="mono" style={{color:'var(--ink-mute)'}}>{h.code}</span>
+              <span className="serif" style={{fontSize:64, lineHeight:.8, fontStyle:'italic', color:h.tint}}>{h.roman}</span>
+            </div>
+            <div className="serif" style={{fontSize:26, fontStyle:'italic', lineHeight:1.1, marginTop:'auto'}}>{h.title}</div>
+            <div className="mono wrap-anywhere" style={{color:'var(--ink-mute)'}}>{h.subtitle}</div>
+            <div className="mono" style={{color:'var(--accent)', marginTop:6}}>ОТКРЫТЬ ЗАЛ → {h.exhibits.length} ЭКСПОЗ.</div>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   NAV
+============================================================ */
+function Nav({current}){
+  const go = id => document.getElementById(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+  return (
+    <div className="nav-fixed" style={{
+      position:'fixed', top:20, right:20, zIndex:9999,
+      background:'var(--ink)', color:'var(--cream)', padding:'10px 14px',
+      display:'flex', gap:14, alignItems:'center', borderRadius:2
+    }}>
+      <button onClick={()=>window.scrollTo({top:0,behavior:'smooth'})} className="mono" style={{opacity:current==='entrance'?1:.6}}>ВХОД</button>
+      <span style={{opacity:.3}}>│</span>
+      {MUSEUM.halls.map(h=>(
+        <button key={h.id} onClick={()=>go(`hall-${h.id}`)} className="mono" style={{opacity:current===h.id?1:.6}}>
+          {h.roman}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ============================================================
+   FOOTER (END OF ROUTE)
+============================================================ */
+function Finale(){
+  return (
+    <section data-screen-label="05 Finale" className="final-section" style={{padding:'100px 80px', background:'var(--ink)', color:'var(--cream)'}}>
+      <DoubleRule style={{borderColor:'var(--cream)', marginBottom:40}}/>
+      <div className="final-grid" style={{alignItems:'start'}}>
+        <div>
+          <div className="mono" style={{opacity:.6, marginBottom:20}}>КОНЕЦ МАРШРУТА</div>
+          <div className="serif title-lg balance" style={{fontSize:72, lineHeight:.95, fontStyle:'italic'}}>
+            Креативность —<br/>
+            не тайна.<br/>
+            <span style={{color:'var(--accent)'}}>Это способ.</span>
+          </div>
+        </div>
+        <div>
+          <div className="mono" style={{opacity:.6, marginBottom:14}}>ИСТОЧНИКИ</div>
+          <div style={{display:'flex', flexDirection:'column', gap:16}}>
+            {[
+              {n:"01", s:"APA · Research overview: creative ideas are original and effective"},
+              {n:"02", s:"Cambridge Handbook of Creativity · гл. 1 и 3"},
+              {n:"03", s:"OECD · Creative thinking as a future-oriented competence"},
+            ].map(r=>(
+              <div key={r.n} style={{display:'grid', gridTemplateColumns:'40px 1fr', gap:14, paddingBottom:14, borderBottom:'1px solid rgba(247,242,231,.2)'}}>
+                <span className="mono" style={{opacity:.5}}>{r.n}</span>
+                <span className="serif" style={{fontSize:18, fontStyle:'italic'}}>{r.s}</span>
+              </div>
+            ))}
+          </div>
+
+          <div style={{marginTop:40}}>
+            <div className="mono" style={{opacity:.6, marginBottom:14}}>КУРАТОРСКИЙ ТЕКСТ</div>
+            <div className="serif wrap-anywhere" style={{fontSize:20, fontStyle:'italic', lineHeight:1.4, opacity:.9}}>
+              Музей здесь — не декорация, а способ мышления. Креативность показана не как готовый термин из учебника, а как явление, которое раскрывается только тогда, когда на него смотрят с разных сторон.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style={{marginTop:60, display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+        <div className="mono" style={{opacity:.5}}>МК · 2026 · МУЗЕЙ КРЕАТИВНОСТИ</div>
+        <div className="mono" style={{opacity:.5}}>ВЫХОД · EXIT · 出口</div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   APP
+============================================================ */
+function App(){
+  const [current, setCurrent] = useState('entrance');
+
+  useEffect(()=>{
+    const sections = [
+      {id:'entrance', el:document.querySelector('[data-screen-label="01 Entrance"]')},
+      ...MUSEUM.halls.map(h=>({id:h.id, el:document.getElementById(`hall-${h.id}`)}))
+    ];
+    const onScroll = ()=>{
+      const y = window.scrollY + 200;
+      let cur='entrance';
+      sections.forEach(s=>{ if(s.el && s.el.offsetTop <= y) cur = s.id; });
+      setCurrent(cur);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, {passive:true});
+    return ()=>window.removeEventListener('scroll', onScroll);
+  },[]);
+
+  const scrollToFirst = ()=> document.getElementById('hall-I')?.scrollIntoView({behavior:'smooth'});
+
+  return (
+    <>
+      <Nav current={current}/>
+      <Entrance onEnter={scrollToFirst}/>
+      {MUSEUM.halls.map((h,i)=>(
+        <div id={`hall-${h.id}`} key={h.id}>
+          <HallView hall={h} hallIdx={i}/>
+        </div>
+      ))}
+      <Finale/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
